@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf5">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>GOAL SPACE 2.0 – Your Personal AI Learning Companion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div id="appLoading" class="app-loading" role="status">Loading your learning space…</div>
+  <div class="app" id="appShell" hidden>
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div><strong>GOAL SPACE 2.0</strong><small>Learn Smart. Revise Daily. Achieve More.</small></div>
+      </div>
+      <p class="nav-label">Your space</p>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-item" data-page="learn"><span class="nav-icon">▤</span>Learn a topic</button>
+        <button class="nav-item" data-page="revise"><span class="nav-icon">↻</span>Revision game</button>
+        <button class="nav-item" data-page="progress"><span class="nav-icon">◷</span>My progress</button>
+        <button class="nav-item" data-page="rewards"><span class="nav-icon">🏆</span>Rewards</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="twin-card">
+          <div class="twin-icon">🤖</div>
+          <strong id="sidebarAIStatus">Checking AI Twin connection…</strong>
+          <p id="sidebarAIMessage">Checking whether live AI is configured. Supported local topics remain available offline.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left"><span class="eyebrow">Your learning space</span><span class="today-date" id="todayDate"></span></div>
+        <div class="top-stats">
+          <span class="top-pill" title="Study streak">🔥 <span id="topStreak">0</span></span>
+          <span class="top-pill" title="Experience points">⭐ <span id="topPoints">0</span> XP</span>
+          <span class="top-pill" title="Coins">🪙 <span id="topCoins">0</span></span>
+          <span class="avatar" aria-label="Signed in as {{ email }}" title="{{ email }}">{{ email[0]|upper }}</span>
+          <form action="{{ url_for('logout') }}" method="post" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="text-btn">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page active" id="page-home" aria-labelledby="homeTitle">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="hero-kicker">A little progress adds up</div>
+              <h1 id="homeTitle">Make today’s learning count.</h1>
+              <p>One focused topic. Ten quick questions. A stronger you, one day at a time.</p>
+              <button class="btn" data-goto="learn">Start a learning session <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">🚀</div>
+          </div>
+
+          <div class="grid stats-grid">
+            <article class="stat-card"><div class="stat-label">Study streak</div><div class="stat-value"><span id="statStreak">0</span><span>🔥</span></div><div class="stat-note">days in a row</div></article>
+            <article class="stat-card"><div class="stat-label">Topics explored</div><div class="stat-value" id="statTopics">0</div><div class="stat-note">keep your curiosity going</div></article>
+            <article class="stat-card"><div class="stat-label">Quiz average</div><div class="stat-value"><span id="statAverage">—</span><span class="stat-note">/ 10</span></div><div class="stat-note">across completed quizzes</div></article>
+            <article class="stat-card"><div class="stat-label">Experience points</div><div class="stat-value"><span id="statXP">0</span><span>⭐</span></div><div class="stat-note">earned by completing missions</div></article>
+          </div>
+
+          <article class="card" style="margin-bottom:17px">
+            <div class="card-head"><div><h2>🎯 Today’s missions</h2><p id="homeMissionSummary">Complete learning activities to earn XP and coins.</p></div><button class="text-btn" data-goto="rewards">Rewards & badges →</button></div>
+            <div class="mission-list" id="homeMissionList"></div>
+          </article>
+          <article class="card" style="margin-bottom:17px">
+            <div class="card-head"><div><h2>📅 Revisions due today</h2><p id="homeRevisionSubtitle">Your spaced-repetition plan, based on your completed lessons.</p></div><button class="text-btn" data-goto="revise">Open revision room →</button></div>
+            <div class="due-list" id="homeDueRevisions"></div>
+          </article>
+          <div class="grid dashboard-grid">
+            <article class="card">
+              <div class="card-head"><div><h2>Your weekly rhythm</h2><p>Every focused session moves you forward.</p></div><span class="badge">THIS WEEK</span></div>
+              <div class="goal-panel">
+                <div class="goal-emoji">🎯</div><div class="goal-copy"><strong id="homeGoal">Set a goal that matters to you</strong><small id="goalHint">A clear goal makes it easier to start.</small></div>
+                <button class="icon-button" data-goto="progress" aria-label="Edit your goal">✎</button>
+              </div>
+              <div class="week" id="weekStrip" aria-label="Study activity this week"></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>Pick up where you left off</h2><p>Your recent topics are ready to revisit.</p></div><button class="text-btn" data-goto="revise">Revision game</button></div>
+              <div id="recentTopics"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-learn" aria-labelledby="learnTitle">
+          <div class="page-heading"><h1 id="learnTitle">Your next 10 minutes</h1><p>Choose a class topic, get a quick lesson, then check what stuck.</p></div>
+          <div class="notice ai-status loading" id="aiStatus" role="status" aria-live="polite">Checking AI Twin connection…</div>
+          <div class="study-layout">
+            <div>
+              <article class="card">
+                <div class="card-head"><div><h2>Build your study session</h2><p>Start with something from class.</p></div></div>
+                <div class="field">
+                  <label for="subject">Subject</label>
+                  <select id="subject">
+                    <option value="">Choose a subject</option>
+                    <option value="CA-101">CA-101 · Discrete Mathematics</option>
+                    <option value="CA-102">CA-102 · Data Structures using C</option>
+                    <option value="CA-103">CA-103 · Computer System Architecture</option>
+                    <option value="CA-104">CA-104 · Python Programming</option>
+                    <option value="CA-105">CA-105 · Computer Networks</option>
+                    <option value="CA-106">CA-106 · Indian Knowledge System</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <label for="unit">Unit</label>
+                  <select id="unit" disabled><option value="">Choose a subject first</option></select>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <label for="topicInput">Topic</label>
+                  <input id="topicInput" placeholder="Choose below or type your topic" maxlength="80" autocomplete="off">
+                  <div class="field-help">Select a syllabus topic or enter a topic from today’s class.</div>
+                  <div class="topic-list" id="topics"></div>
+                </div>
+                <button class="btn" id="generateBtn" style="width:100%;margin-top:16px">Create my lesson <span aria-hidden="true">→</span></button>
+              </article>
+              <article class="card">
+                <div class="card-head"><div><h2>How your session works</h2><p>Learn, practise, remember.</p></div></div>
+                <div class="lesson-row"><div class="lesson-icon">📖</div><div class="lesson-info"><strong>Get the big idea</strong><small>A simple introduction to your topic.</small></div><span class="badge">2 MIN</span></div>
+                <div class="lesson-row"><div class="lesson-icon">🧠</div><div class="lesson-info"><strong>Try 10 quick questions</strong><small>Practice at your own pace.</small></div><span class="badge">10 Q</span></div>
+                <div class="lesson-row"><div class="lesson-icon">✍️</div><div class="lesson-info"><strong>Explain it in your words</strong><small>Recall makes learning last.</small></div><span class="badge">YOU</span></div>
+              </article>
+            </div>
+            <div id="lessonOutput">
+              <article class="card lesson-output">
+                <div class="empty"><div style="font-size:30px;margin-bottom:9px">🪐</div><strong>Your next topic is waiting.</strong><br>Choose a subject and topic to create a short lesson and practice quiz.</div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-revise" aria-labelledby="reviseTitle">
+          <div class="page-heading"><h1 id="reviseTitle">Revision, but make it a game</h1><p>Take a quick retrieval-practice round on something you’ve studied.</p></div>
+          <article class="card" style="margin-bottom:16px">
+            <div class="card-head"><div><h2>🗓️ Your spaced-repetition plan</h2><p>Real study and review dates determine what is due next. Any missed answer schedules a retry tomorrow; score 10/10 to advance.</p></div><span class="badge" id="revisionDueCount">0 DUE</span></div>
+            <div class="due-list" id="scheduledRevisionList"></div>
+            <div id="scheduledRevisionQuiz"></div>
+            <div class="section-label" style="margin-top:19px">Completed revision history</div>
+            <div id="revisionHistory"></div>
+          </article>
+          <article class="card revision-intro">
+            <div><h2>Choose a topic to revisit</h2><p style="margin:5px 0 0;color:var(--muted);font-size:11px">A little recall today can make tomorrow’s lesson easier.</p></div>
+            <div class="field"><label for="reviseSelect">Recently studied topic</label><select id="reviseSelect"><option value="">Choose a topic</option></select></div>
+          </article>
+          <div id="revisionArea">
+            <article class="card" style="margin-top:16px"><div class="empty">Pick a topic above to begin a three-round recall game. No pressure—this is practice, not a test.</div></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-progress" aria-labelledby="progressTitle">
+          <div class="page-heading"><h1 id="progressTitle">Look how far you’ve come</h1><p>Progress is built from the small sessions you show up for.</p></div>
+          <div class="grid stats-grid">
+            <article class="stat-card"><div class="stat-label">Topics studied</div><div class="stat-value" id="progressTopics">0</div><div class="stat-note">unique topics</div></article>
+            <article class="stat-card"><div class="stat-label">Quizzes completed</div><div class="stat-value" id="progressQuizzes">0</div><div class="stat-note">practice makes progress</div></article>
+            <article class="stat-card"><div class="stat-label">Best streak</div><div class="stat-value"><span id="progressStreak">0</span> 🔥</div><div class="stat-note">days and counting</div></article>
+            <article class="stat-card"><div class="stat-label">Experience points</div><div class="stat-value"><span id="progressXP">0</span> ⭐</div><div class="stat-note">earned by completing missions</div></article>
+          </div>
+          <div class="grid progress-grid">
+            <div>
+              <article class="card">
+                <div class="card-head"><div><h2>Your quiz activity</h2><p>Completed study and revision quizzes in the last seven days.</p></div><span class="badge" id="activityWeekCount">0 THIS WEEK</span></div>
+                <div id="activityChart" class="chart" aria-label="Completed quiz activity over the last seven days"></div>
+              </article>
+              <article class="card" style="margin-top:16px">
+                <div class="card-head"><div><h2>Your personal goal</h2><p>Keep your reason for learning close.</p></div></div>
+                <form class="goal-form" id="goalForm"><input class="goal-edit" id="goalInput" maxlength="100" placeholder="e.g. Feel confident for semester exams"><button class="btn small" type="submit">Save goal</button></form>
+              </article>
+              <article class="card semester-goal-card" style="margin-top:16px">
+                <div class="card-head"><div><h2>Semester exam goal</h2><p>Coverage is calculated from your syllabus and completed study quizzes.</p></div></div>
+                <form id="semesterGoalForm">
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="semesterGoalSubject">Subject</label>
+                      <select id="semesterGoalSubject" required>
+                        <option value="">Choose a subject</option>
+                        <option value="CA-101">CA-101 · Discrete Mathematics</option>
+                        <option value="CA-102">CA-102 · Data Structures using C</option>
+                        <option value="CA-103">CA-103 · Computer System Architecture</option>
+                        <option value="CA-104">CA-104 · Python Programming</option>
+                        <option value="CA-105">CA-105 · Computer Networks</option>
+                        <option value="CA-106">CA-106 · Indian Knowledge System</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="semesterExamDate">Exam date</label>
+                      <input id="semesterExamDate" type="date" required>
+                    </div>
+                  </div>
+                  <p class="field-help">A topic counts once after you complete its study quiz. Revision games do not increase syllabus coverage.</p>
+                  <div class="semester-goal-actions">
+                    <button class="btn small" type="submit">Save semester goal</button>
+                    <button class="btn ghost small" id="clearSemesterGoal" type="button" hidden>Remove goal</button>
+                  </div>
+                </form>
+                <div id="semesterGoalProgress" class="semester-goal-progress" aria-live="polite"></div>
+              </article>
+              <article class="card" style="margin-top:16px">
+                <div class="card-head"><div><h2>Milestones</h2><p>Celebrate each step, not just the finish line.</p></div></div>
+                <div class="achievement-list" id="achievements"></div>
+              </article>
+            </div>
+            <article class="card">
+              <div class="card-head"><div><h2>Recent quiz results</h2><p>Your practice history.</p></div></div>
+              <div id="scoreHistory"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-rewards" aria-labelledby="rewardsTitle">
+          <div class="page-heading"><h1 id="rewardsTitle">Your rewards</h1><p>Every completed study session and revision adds to your learning journey.</p></div>
+          <div class="reward-layout">
+            <div>
+              <article class="card">
+                <div class="card-head"><div><h2>⭐ Level & balances</h2><p>Earn XP by completing the daily missions.</p></div></div>
+                <div class="level-panel">
+                  <div class="level-ring" role="progressbar" id="levelProgress" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0">
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="level-ring-track" cx="50" cy="50" r="42"></circle><circle class="level-ring-progress" id="levelRingProgress" cx="50" cy="50" r="42"></circle></svg>
+                    <div class="level-ring-label"><strong id="levelProgressPercent">0%</strong><small>to next level</small></div>
+                  </div>
+                  <div class="level-details">
+                    <div class="level-title"><strong id="levelName">Level 1 · New Explorer</strong><span id="levelXP">0 XP</span></div>
+                    <div class="level-bar" aria-hidden="true"><span id="levelProgressBar" style="width:0%"></span></div>
+                    <div class="level-note"><span id="levelProgressLabel">0 / 500 XP</span><span id="nextLevelLabel">500 XP to next level</span></div>
+                  </div>
+                </div>
+                <div class="reward-balance">
+                  <div class="balance-card"><small>Total experience</small><strong>⭐ <span id="rewardXP">0</span> XP</strong></div>
+                  <div class="balance-card"><small>Coins earned</small><strong>🪙 <span id="rewardCoins">0</span></strong></div>
+                </div>
+              </article>
+              <article class="card" style="margin-top:16px">
+                <div class="card-head"><div><h2>🎯 Today’s missions</h2><p>Complete each activity to claim its reward once per day.</p></div></div>
+                <div class="mission-list" id="rewardMissionList"></div>
+              </article>
+            </div>
+            <article class="card">
+              <div class="card-head"><div><h2>🏅 Achievement badges</h2><p>Unlocked by real study, quiz and revision milestones.</p></div></div>
+              <div class="badge-grid" id="badgeCollection"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+      <nav class="mobile-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-item" data-page="learn"><span class="nav-icon">▤</span>Learn</button>
+        <button class="nav-item" data-page="revise"><span class="nav-icon">↻</span>Revise</button>
+        <button class="nav-item" data-page="progress"><span class="nav-icon">◷</span>Progress</button>
+        <button class="nav-item" data-page="rewards"><span class="nav-icon">🏆</span>Rewards</button>
+      </nav>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="importDialog" class="import-dialog" aria-labelledby="importTitle">
+    <div class="import-content">
+      <span class="badge">ONE-TIME BROWSER IMPORT</span>
+      <h2 id="importTitle">Bring your learning progress with you?</h2>
+      <p>We found GOAL SPACE progress saved in this browser. You can securely copy it to your account, or use an empty account. Skipping permanently dismisses this account’s import offer; it does not delete the browser copy. Browser data is removed only after a successful import.</p>
+      <div class="import-actions">
+        <button type="button" class="btn" id="importProgressButton">Import my progress</button>
+        <button type="button" class="btn ghost" id="skipImportButton">Start fresh</button>
+      </div>
+      <p class="import-error" id="importError" role="alert"></p>
+    </div>
+  </dialog>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
