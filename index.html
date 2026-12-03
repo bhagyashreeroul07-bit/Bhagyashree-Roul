@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GOAL SPACE - AI Twin</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f3f5ff;
+    color:#222;
+}
+
+header{
+    background:linear-gradient(135deg,#5546e8,#a044e8);
+    color:white;
+    padding:30px;
+    text-align:center;
+}
+
+header h1{
+    font-size:35px;
+    margin-bottom:10px;
+}
+
+nav{
+    background:white;
+    padding:15px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    box-shadow:0 3px 10px #ddd;
+}
+
+button{
+    background:#6049e8;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    margin:5px;
+}
+
+button:hover{
+    background:#402bc2;
+}
+
+.container{
+    width:90%;
+    max-width:1100px;
+    margin:30px auto;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    margin-bottom:25px;
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,.07);
+}
+
+h2{
+    color:#5946dc;
+    margin-bottom:15px;
+}
+
+input,select{
+    width:100%;
+    padding:13px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+.timer{
+    font-size:45px;
+    font-weight:bold;
+    text-align:center;
+    color:#6049e8;
+    margin:20px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+
+.stat-box{
+    background:#eeeaff;
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+}
+
+.stat-box h3{
+    font-size:30px;
+    color:#6049e8;
+}
+
+.topic{
+    display:block;
+    padding:10px;
+}
+
+.topic input{
+    width:auto;
+    margin-right:10px;
+}
+
+.question{
+    padding:15px;
+    border-bottom:1px solid #ddd;
+}
+
+.question label{
+    display:block;
+    margin:12px 0;
+    cursor:pointer;
+}
+
+#planResult{
+    line-height:2;
+}
+
+.progress{
+    background:#ddd;
+    height:18px;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    background:#6049e8;
+    width:0%;
+    height:100%;
+    transition:.4s;
+}
+
+footer{
+    background:#252044;
+    color:white;
+    text-align:center;
+    padding:25px;
+    margin-top:40px;
+}
+
+.hidden{
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌟 GOAL SPACE</h1>
+    <p>Your Personal AI Twin – Learn, Practice & Grow</p>
+</header>
+
+<nav>
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="scrollToSection('goal')">🎯 My Goal</button>
+    <button onclick="scrollToSection('study')">📚 Study Plan</button>
+    <button onclick="scrollToSection('practice')">📝 Practice MCQs</button>
+    <button onclick="scrollToSection('progress')">📊 Progress</button>
+    <button onclick="scrollToSection('history')">📖 History</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+
+<section class="card" id="home">
+
+<h2>👋 Welcome to GOAL SPACE!</h2>
+
+<p>
+Welcome to your personal learning space.
+Set your daily study goal, practice MCQs,
+track your progress and improve your knowledge every day.
+</p>
+
+</section>
+
+<!-- GOAL -->
+
+<section class="card" id="goal">
+
+<h2>🎯 My Goal</h2>
+
+<p>Set your daily learning goal.</p>
+
+<input type="text" id="goalInput"
+placeholder="Enter your study goal...">
+
+<button onclick="saveGoal()">Save Goal</button>
+
+<p id="goalMessage"></p>
+
+</section>
+
+<!-- TIMER -->
+
+<section class="card">
+
+<h2>⏱️ 10 Minute MCQ Timer</h2>
+
+<div class="timer" id="timer">10:00</div>
+
+<center>
+<button onclick="startTimer()">▶ Start Timer</button>
+<button onclick="pauseTimer()">⏸ Pause</button>
+<button onclick="resetTimer()">↻ Reset Timer</button>
+</center>
+
+<p style="text-align:center">
+Practice MCQs within 10 minutes and improve your speed.
+</p>
+
+</section>
+
+<!-- STUDY PLAN -->
+
+<section class="card" id="study">
+
+<h2>📚 What Do You Want to Learn Today?</h2>
+
+<p>Select your subject and learning topics.</p>
+
+<label>Choose Subject</label>
+
+<select id="subject">
+<option value="">Select Subject</option>
+<option>Computer Networks</option>
+<option>Computer System Architecture</option>
+<option>Data Structures</option>
+<option>Operating Systems</option>
+<option>Database Management System</option>
+<option>Programming in C</option>
+<option>Programming in C++</option>
+<option>Java</option>
+<option>Python</option>
+<option>Mathematics</option>
+<option>Computer Fundamentals</option>
+</select>
+
+<label>Choose Your Level</label>
+
+<select id="level">
+<option value="">Select Level</option>
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Advanced</option>
+</select>
+
+<label>Study Time</label>
+
+<select id="studyTime">
+<option value="">Select Study Time</option>
+<option>30 Minutes</option>
+<option>1 Hour</option>
+<option>2 Hours</option>
+<option>3 Hours</option>
+<option>4 Hours</option>
+</select>
+
+<h3>Select Topics</h3>
+
+<label class="topic">
+<input type="checkbox" value="Basic Concepts">
+Basic Concepts
+</label>
+
+<label class="topic">
+<input type="checkbox" value="Important Definitions">
+Important Definitions
+</label>
+
+<label class="topic">
+<input type="checkbox" value="Short Questions">
+Short Questions
+</label>
+
+<label class="topic">
+<input type="checkbox" value="Long Questions">
+Long Questions
+</label>
+
+<label class="topic">
+<input type="checkbox" value="Numerical Problems">
+Numerical Problems
+</label>
+
+<label class="topic">
+<input type="checkbox" value="MCQ Practice">
+MCQ Practice
+</label>
+
+<label class="topic">
+<input type="checkbox" value="Previous Year Questions">
+Previous Year Questions
+</label>
+
+<button onclick="generatePlan()">
+🚀 Generate My Study Plan
+</button>
+
+<div id="planResult"></div>
+
+</section>
+
+<!-- MCQ PRACTICE -->
+
+<section class="card" id="practice">
+
+<h2>📝 MCQ Practice</h2>
+
+<p>Test your knowledge by answering the questions.</p>
+
+<button onclick="generateMCQs()">Start MCQ Practice</button>
+
+<div id="quiz"></div>
+
+<button id="submitBtn" class="hidden"
+onclick="submitQuiz()">Submit Answers</button>
+
+<div id="result"></div>
+
+</section>
+
+<!-- PROGRESS -->
+
+<section class="card" id="progress">
+
+<h2>🔥 Your Progress & Marks</h2>
+
+<div class="stats">
+
+<div class="stat-box">
+<h3 id="attempted">0</h3>
+<p>Total Questions Attempted</p>
+</div>
+
+<div class="stat-box">
+<h3 id="correct">0</h3>
+<p>Total Correct Answers</p>
+</div>
+
+<div class="stat-box">
+<h3 id="accuracy">0%</h3>
+<p>Overall Accuracy</p>
+</div>
+
+</div>
+
+<br>
+
+<h3>Learning Progress</h3>
+
+<br>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<p id="progressText">0% Completed</p>
+
+</section>
+
+<!-- HISTORY -->
+
+<section class="card" id="history">
+
+<h2>📖 Study History</h2>
+
+<div id="historyList">
+No study history available.
+</div>
+
+</section>
+
+</div>
+
+<footer>
+
+<h3>🌟 GOAL SPACE – AI Twin</h3>
+
+<p>Learn Every Day • Practice Every Day • Grow Every Day</p>
+
+<p>© 2026 GOAL SPACE</p>
+
+</footer>
+
+<script>
+
+// STORAGE
+
+let attempted = Number(localStorage.getItem("attempted")) || 0;
+
+let correct = Number(localStorage.getItem("correct")) || 0;
+
+let history = JSON.parse(
+    localStorage.getItem("history") || "[]"
+);
+
+// NAVIGATION
+
+function scrollToSection(id){
+
+    document.getElementById(id).scrollIntoView({
+        behavior:"smooth"
+    });
+
+}
+
+function goHome(){
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+// SAVE GOAL
+
+function saveGoal(){
+
+    let goal = document.getElementById("goalInput").value.trim();
+
+    if(goal===""){
+        alert("Please enter your study goal!");
+        return;
+    }
+
+    localStorage.setItem("dailyGoal",goal);
+
+    document.getElementById("goalMessage").innerHTML =
+        "✅ Your Goal: " + goal;
+
+}
+
+// LOAD GOAL
+
+let savedGoal = localStorage.getItem("dailyGoal");
+
+if(savedGoal){
+
+    document.getElementById("goalMessage").innerHTML =
+        "✅ Your Goal: " + savedGoal;
+
+    document.getElementById("goalInput").value = savedGoal;
+
+}
+
+// TIMER
+
+let time = 600;
+let timerInterval = null;
+
+function updateTimer(){
+
+    let minutes = Math.floor(time/60);
+
+    let seconds = time%60;
+
+    document.getElementById("timer").innerText =
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
+
+}
+
+function startTimer(){
+
+    if(timerInterval) return;
+
+    if(time <= 0){
+        alert("Time is over! Reset the timer.");
+        return;
+    }
+
+    timerInterval = setInterval(function(){
+
+        time--;
+
+        updateTimer();
+
+        if(time<=0){
+
+            clearInterval(timerInterval);
+
+            timerInterval = null;
+
+            alert("⏰ Your 10-minute practice time is over!");
+
+        }
+
+    },1000);
+
+}
+
+function pauseTimer(){
+
+    clearInterval(timerInterval);
+
+    timerInterval = null;
+
+}
+
+function resetTimer(){
+
+    pauseTimer();
+
+    time = 600;
+
+    updateTimer();
+
+}
+
+// STUDY PLAN
+
+function generatePlan(){
+
+    let subject =
+        document.getElementById("subject").value;
+
+    let level =
+        document.getElementById("level").value;
+
+    let studyTime =
+        document.getElementById("studyTime").value;
+
+    let topics = [];
+
+    document.querySelectorAll(
+        "#study input[type=checkbox]:checked"
+    ).forEach(function(item){
+
+        topics.push(item.value);
+
+    });
+
+    if(!subject || !level || !studyTime || topics.length===0){
+
+        alert("Please select subject, level, study time and topics.");
+
+        return;
+
+    }
+
+    let output = `
+    <br>
+    <h2>🎉 Your Study Plan is Ready!</h2>
+
+    <p><b>Subject:</b> ${subject}</p>
+
+    <p><b>Level:</b> ${level}</p>
+
+    <p><b>Study Time:</b> ${studyTime}</p>
+
+    <h3>📌 Your Selected Topics</h3>
+    `;
+
+    topics.forEach(function(topic,index){
+
+        output += `
+        <p> ${index+1}. ${topic}</p>
+        `;
+
+    });
+
+    output += `
+    <br>
+    <p>💡 Study Tip: Understand the concepts,
+    practise questions and revise what you learn.</p>
+    `;
+
+    document.getElementById("planResult").innerHTML = output;
+
+    localStorage.setItem("lastStudyPlan",output);
+
+    saveHistory("Generated study plan for " + subject);
+
+}
+
+// MCQ DATABASE
+
+const questions = {
+
+"Computer Networks":[
+
+{
+q:"What is a computer network?",
+o:["Connected computers","A programming language","An operating system","A database"],
+a:0
+},
+
+{
+q:"Which device connects different networks?",
+o:["Hub","Gateway","Repeater","Keyboard"],
+a:1
+},
+
+{
+q:"How many layers are in the OSI model?",
+o:["4","5","7","8"],
+a:2
+},
+
+{
+q:"Which protocol is used for web browsing?",
+o:["HTTP","FTP","SMTP","POP3"],
+a:0
+},
+
+{
+q:"What does LAN stand for?",
+o:["Large Area Network","Local Area Network","Long Access Network","Line Area Network"],
+a:1
+}
+
+],
+
+"Computer System Architecture":[
+
+{
+q:"What is the full form of CPU?",
+o:["Central Processing Unit","Computer Processing Unit","Central Program Unit","Control Processing Unit"],
+a:0
+},
+
+{
+q:"Which unit performs arithmetic operations?",
+o:["CU","ALU","RAM","ROM"],
+a:1
+},
+
+{
+q:"Which memory is volatile?",
+o:["ROM","Hard Disk","RAM","DVD"],
+a:2
+},
+
+{
+q:"What is the full form of ALU?",
+o:["Arithmetic Logic Unit","Advanced Logic Unit","Application Logic Unit","Arithmetic Local Unit"],
+a:0
+},
+
+{
+q:"Which is an input device?",
+o:["Monitor","Printer","Keyboard","Speaker"],
+a:2
+}
+
+],
+
+"Operating Systems":[
+
+{
+q:"What is an operating system?",
+o:["System software","Hardware","Database","Programming language"],
+a:0
+},
+
+{
+q:"Which is an example of an operating system?",
+o:["Windows","HTML","CSS","SQL"],
+a:0
+},
+
+{
+q:"What is a process?",
+o:["Program in execution","A file","A folder","A device"],
+a:0
+},
+
+{
+q:"Which scheduling algorithm uses time quantum?",
+o:["FCFS","Round Robin","SJF","Priority"],
+a:1
+},
+
+{
+q:"Which manages computer memory?",
+o:["Compiler","Operating System","Browser","Keyboard"],
+a:1
+}
+
+],
+
+"Data Structures":[
+
+{
+q:"Which data structure follows LIFO?",
+o:["Queue","Stack","Tree","Graph"],
+a:1
+},
+
+{
+q:"Which data structure follows FIFO?",
+o:["Stack","Queue","Tree","Array"],
+a:1
+},
+
+{
+q:"Which data structure uses nodes?",
+o:["Linked List","Integer","String","Character"],
+a:0
+},
+
+{
+q:"Which is a linear data structure?",
+o:["Tree","Graph","Array","Network"],
+a:2
+},
+
+{
+q:"Which operation adds an element to a stack?",
+o:["Pop","Push","Delete","Search"],
+a:1
+}
+
+],
+
+"Database Management System":[
+
+{
+q:"What does DBMS stand for?",
+o:["Database Management System","Data Backup Management Software","Digital Base Management System","Database Machine System"],
+a:0
+},
+
+{
+q:"Which language is used to manage relational databases?",
+o:["HTML","SQL","CSS","C"],
+a:1
+},
+
+{
+q:"What is a primary key?",
+o:["Unique identifier","Duplicate value","Null value","Foreign table"],
+a:0
+},
+
+{
+q:"Which command retrieves data?",
+o:["INSERT","UPDATE","SELECT","DELETE"],
+a:2
+},
+
+{
+q:"What is a table?",
+o:["Rows and columns","A programming language","A network","An operating system"],
+a:0
+}
+
+],
+
+"Programming in C":[
+
+{
+q:"Who developed C language?",
+o:["Dennis Ritchie","James Gosling","Bjarne Stroustrup","Guido van Rossum"],
+a:0
+},
+
+{
+q:"Which symbol ends a C statement?",
+o:[".",";",":",","],
+a:1
+},
+
+{
+q:"Which function is the starting point of a C program?",
+o:["start()","main()","run()","begin()"],
+a:1
+},
+
+{
+q:"Which header file is used for printf()?",
+o:["stdlib.h","stdio.h","string.h","math.h"],
+a:1
+},
+
+{
+q:"Which is a loop in C?",
+o:["for","print","include","define"],
+a:0
+}
+
+],
+
+"Programming in C++":[
+
+{
+q:"Who developed C++?",
+o:["Dennis Ritchie","Bjarne Stroustrup","James Gosling","Guido van Rossum"],
+a:1
+},
+
+{
+q:"Which concept combines data and functions?",
+o:["Encapsulation","Compilation","Iteration","Recursion"],
+a:0
+},
+
+{
+q:"Which symbol is used for scope resolution?",
+o:[".","::","->","&&"],
+a:1
+},
+
+{
+q:"Which keyword creates an object?",
+o:["class","new","object","define"],
+a:1
+},
+
+{
+q:"C++ supports which programming paradigm?",
+o:["Object-oriented","Only procedural","Only functional","None"],
+a:0
+}
+
+],
+
+"Java":[
+
+{
+q:"Java is a ____ language.",
+o:["Object-oriented","Machine-only","Markup","Database"],
+a:0
+},
+
+{
+q:"Which keyword creates a class?",
+o:["class","define","struct","object"],
+a:0
+},
+
+{
+q:"Which method is the entry point of a Java application?",
+o:["start()","main()","run()","execute()"],
+a:1
+},
+
+{
+q:"Which company originally developed Java?",
+o:["Microsoft","Sun Microsystems","Apple","IBM"],
+a:1
+},
+
+{
+q:"Which keyword is used for inheritance in Java?",
+o:["implements","extends","inherits","superclass"],
+a:1
+}
+
+],
+
+"Python":[
+
+{
+q:"Who developed Python?",
+o:["Dennis Ritchie","Guido van Rossum","James Gosling","Bjarne Stroustrup"],
+a:1
+},
+
+{
+q:"Which symbol is used for comments in Python?",
+o:["//","#","/*","&"],
+a:1
+},
+
+{
+q:"Which function displays output?",
+o:["print()","show()","display()","output()"],
+a:0
+},
+
+{
+q:"Which data type stores True or False?",
+o:["int","str","bool","float"],
+a:2
+},
+
+{
+q:"Which keyword defines a function?",
+o:["function","def","fun","define"],
+a:1
+}
+
+],
+
+"Mathematics":[
+
+{
+q:"What is 10 × 5?",
+o:["15","50","25","100"],
+a:1
+},
+
+{
+q:"What is the square of 8?",
+o:["16","32","64","81"],
+a:2
+},
+
+{
+q:"What is 100 divided by 10?",
+o:["5","20","10","15"],
+a:2
+},
+
+{
+q:"What is the value of 2³?",
+o:["4","6","8","9"],
+a:2
+},
+
+{
+q:"What is the sum of 25 and 25?",
+o:["40","45","50","55"],
+a:2
+}
+
+],
+
+"Computer Fundamentals":[
+
+{
+q:"What is the brain of a computer?",
+o:["Monitor","CPU","Mouse","Printer"],
+a:1
+},
+
+{
+q:"Which is an output device?",
+o:["Keyboard","Mouse","Monitor","Scanner"],
+a:2
+},
+
+{
+q:"What is the full form of RAM?",
+o:["Random Access Memory","Read Access Memory","Run Access Memory","Remote Access Memory"],
+a:0
+},
+
+{
+q:"Which is a storage device?",
+o:["Hard Disk","Mouse","Keyboard","Monitor"],
+a:0
+},
+
+{
+q:"Which number system uses 0 and 1?",
+o:["Decimal","Binary","Octal","Hexadecimal"],
+a:1
+}
+
+]
+
+};
+
+let currentQuestions = [];
+
+// GENERATE MCQS
+
+function generateMCQs(){
+
+    let subject =
+        document.getElementById("subject").value;
+
+    if(!subject){
+
+        alert("Please select a subject first!");
+
+        return;
+
+    }
+
+    currentQuestions = questions[subject] || [];
+
+    let html = "";
+
+    currentQuestions.forEach(function(q,index){
+
+        html += `
+        <div class="question">
+
+        <h3>Q${index+1}. ${q.q}</h3>
+        `;
+
+        q.o.forEach(function(option,i){
+
+            html += `
+            <label>
+            <input type="radio"
+            name="question${index}"
+            value="${i}">
+            ${option}
+            </label>
+            `;
+
+        });
+
+        html += `</div>`;
+
+    });
+
+    document.getElementById("quiz").innerHTML = html;
+
+    document.getElementById("submitBtn").classList.remove("hidden");
+
+    document.getElementById("result").innerHTML = "";
+
+    scrollToSection("practice");
+
+}
+
+// SUBMIT QUIZ
+
+function submitQuiz(){
+
+    if(currentQuestions.length===0){
+
+        alert("Please start MCQ practice first!");
+
+        return;
+
+    }
+
+    let score = 0;
+
+    let answered = 0;
+
+    currentQuestions.forEach(function(q,index){
+
+        let selected = document.querySelector(
+            `input[name="question${index}"]:checked`
+        );
+
+        if(selected){
+
+            answered++;
+
+            if(Number(selected.value)===q.a){
+
+                score++;
+
+            }
+
+        }
+
+    });
+
+    if(answered!==currentQuestions.length){
+
+        alert("Please answer all questions before submitting!");
+
+        return;
+
+    }
+
+    attempted += currentQuestions.length;
+
+    correct += score;
+
+    localStorage.setItem("attempted",attempted);
+
+    localStorage.setItem("correct",correct);
+
+    let accuracy = Math.round((correct/attempted)*100);
+
+    document.getElementById("result").innerHTML = `
+    <br>
+    <h2>🎉 Your Result</h2>
+    <p>Total Questions: ${currentQuestions.length}</p>
+    <p>Correct Answers: ${score}</p>
+    <p>Wrong Answers: ${currentQuestions.length-score}</p>
+    <h3>Your Marks: ${score}/${currentQuestions.length}</h3>
+    <h3>Accuracy: ${Math.round((score/currentQuestions.length)*100)}%</h3>
+    `;
+
+    saveHistory("Completed " +
+        document.getElementById("subject").value +
+        " MCQ Practice: " + score + "/" + currentQuestions.length);
+
+    updateProgress();
+
+}
+
+// HISTORY
+
+function saveHistory(activity){
+
+    history.unshift({
+
+        activity:activity,
+
+        date:new Date().toLocaleString()
+
+    });
+
+    history = history.slice(0,50);
+
+    localStorage.setItem("history",JSON.stringify(history));
+
+    showHistory();
+
+}
+
+function showHistory(){
+
+    let html = "";
+
+    if(history.length===0){
+
+        html = "No study history available.";
+
+    }else{
+
+        history.forEach(function(item){
+
+            html += `
+            <div class="question">
+            <b>${item.activity}</b>
+            <p>${item.date}</p>
+            </div>
+            `;
+
+        });
+
+    }
+
+    document.getElementById("historyList").innerHTML = html;
+
+}
+
+// PROGRESS
+
+function updateProgress(){
+
+    document.getElementById("attempted").innerText = attempted;
+
+    document.getElementById("correct").innerText = correct;
+
+    let accuracy = attempted===0 ? 0 :
+        Math.round((correct/attempted)*100);
+
+    document.getElementById("accuracy").innerText =
+        accuracy + "%";
+
+    let percentage = Math.min(100,accuracy);
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+
+    document.getElementById("progressText").innerText =
+        percentage + "% Completed";
+
+}
+
+// INITIALIZE
+
+updateProgress();
+
+showHistory();
+
+updateTimer();
+
+</script>
+
+</body>
+</html>
